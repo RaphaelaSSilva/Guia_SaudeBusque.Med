@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Saúde Popular Inteligente</title>
+    <!-- Carrega Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos customizados e fonte */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Correção do erro: usando classes Tailwind diretamente */
+        .tab-button.active {
+            background-color: #2563eb; /* blue-600 */
+            color: white;
+        }
+        .chat-message.user {
+            background-color: #e3f2fd; /* Light blue */
+            align-self: flex-end;
+            text-align: left; /* Alinhamento corrigido para melhor leitura */
+            color: #1a202c;
+        }
+        .chat-message.ai {
+            background-color: #f0f4f8; /* Off-white */
+            align-self: flex-start;
+            text-align: left;
+            color: #1a202c;
+        }
+        .chat-message.user .chat-bubble {
+            margin-left: auto;
+            margin-right: 0;
+        }
+        .chat-bubble {
+            max-width: 85%;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #007BFF;
+            animation: spin 1s ease infinite;
+        }
+        .spinner-small {
+            width: 1rem;
+            height: 1rem;
+            border-width: 2px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .summary-btn {
+            background: #e2e8f0; /* slate-200 */
+            color: #4a5568;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .summary-btn:hover {
+            background: #cbd5e1;
+        }
+        .image-upload-btn {
+            background-color: #4a90e2;
+            color: white;
+            padding: 8px;
+            border-radius: 9999px;
+            transition: background-color 0.3s;
+        }
+        .image-upload-btn:hover {
+            background-color: #357bd8;
+        }
+        .community-message-container {
+            min-width: 100px; /* Para garantir que o nome seja exibido */
+            max-width: 85%;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+        .community-message-container.user {
+            background-color: #dbeafe; /* blue-100 */
+            margin-left: auto;
+            align-self: flex-end;
+        }
+        .community-message-container.other {
+            background-color: #e0f2f1; /* teal-100 */
+            margin-right: auto;
+            align-self: flex-start;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+    <!-- Modal de Cadastro -->
+    <div id="register-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm relative">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4 text-center">Cadastro de Usuário</h2>
+            <form id="register-form" class="space-y-4">
+                <div>
+                    <label for="nome" class="block text-sm font-medium text-slate-700">Nome</label>
+                    <input type="text" id="nome" name="nome" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2">
+                </div>
+                <div>
+                    <label for="bairro" class="block text-sm font-medium text-slate-700">Bairro (em São Gonçalo)</label>
+                    <select id="bairro" name="bairro" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2">
+                        <option value="" disabled selected>Selecione seu bairro</option>
+                        <option value="Alcântara">Alcântara</option>
+                        <option value="Boa Vista">Boa Vista</option>
+                        <option value="Colubandê">Colubandê</option>
+                        <option value="Centro">Centro</option>
+                        <option value="Mutuá">Mutuá</option>
+                        <option value="Trindade">Trindade</option>
+                        <option value="Jardim Catarina">Jardim Catarina</option>
+                        <option value="Laranjal">Laranjal</option>
+                        <option value="Ipiiba">Ipiiba</option>
+                        <option value="Santa Luzia">Santa Luzia</option>
+                        <option value="Zé Garoto">Zé Garoto</option>
+                        <option value="Porto Velho">Porto Velho</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
+                    <input type="email" id="email" name="email" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2">
+                </div>
+                <div class="flex justify-center items-center">
+                    <button type="submit" id="register-btn" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300 flex justify-center items-center">
+                        Cadastrar
+                    </button>
+                </div>
+            </form>
+            <div id="register-status" class="mt-4 text-center text-sm"></div>
+        </div>
+    </div>
+
+
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col h-[90vh]">
+        <!-- Cabeçalho -->
+        <header class="bg-slate-900 text-white p-6 rounded-t-2xl shadow-lg">
+            <h1 class="text-2xl md:text-3xl font-bold text-center">Guia Saúde Popular Inteligente</h1>
+            <p class="text-center mt-2 text-slate-300 text-sm">Seu assistente virtual para a área de saúde e comunidade.</p>
+        </header>
+
+
+        <!-- Botões de abas -->
+        <div class="flex bg-slate-200 border-b border-slate-300">
+            <button class="tab-button flex-1 p-4 font-semibold text-slate-700 transition duration-300 active" data-tab="chatbot">Chatbot de Saúde</button>
+            <button class="tab-button flex-1 p-4 font-semibold text-slate-700 transition duration-300" data-tab="prices">Comparação de Preços</button>
+            <button class="tab-button flex-1 p-4 font-semibold text-slate-700 transition duration-300" data-tab="community">Comunidade</button>
+        </div>
+
+
+        <!-- Conteúdo das abas -->
+        <div id="chatbot" class="tab-content flex-1 p-6 space-y-4 overflow-y-auto">
+            <div class="chat-message ai p-4 rounded-xl shadow-md chat-bubble">
+                Olá! Sou seu guia de saúde. Posso ajudar a encontrar UBS, hospitais, farmácias e clínicas acessíveis, comparar preços de medicamentos ou responder a outras perguntas de saúde.
+                <div class="flex justify-end mt-2 space-x-2">
+                    <button class="speak-btn ml-2" data-text="Olá! Sou seu guia de saúde. Posso ajudar a encontrar UBS, hospitais, farmácias e clínicas acessíveis, comparar preços de medicamentos ou responder a outras perguntas de saúde." title="Ouvir Mensagem">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600 hover:text-blue-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.536 8.464a5 5 0 010 7.072M2.708 5.636a9 9 0 010 12.728M12 10.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                        </svg>
+                    </button>
+                    <button class="summary-btn" data-text="Olá! Sou seu guia de saúde. Posso ajudar a encontrar UBS, hospitais, farmácias e clínicas acessíveis, comparar preços de medicamentos ou responder a outras perguntas de saúde.">
+                        ✨ Resumir
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="prices" class="tab-content flex-1 p-6 space-y-4 overflow-y-auto hidden">
+            <div class="chat-message ai p-4 rounded-xl shadow-md chat-bubble">
+                Olá! Posso ajudar a comparar preços de medicamentos. Basta digitar o nome do medicamento que você precisa.
+                <div class="flex justify-end mt-2 space-x-2">
+                    <button class="speak-btn ml-2" data-text="Olá! Posso ajudar a comparar preços de medicamentos. Basta digitar o nome do medicamento que você precisa." title="Ouvir Mensagem">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600 hover:text-blue-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.536 8.464a5 5 0 010 7.072M2.708 5.636a9 9 0 010 12.728M12 10.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                        </svg>
+                    </button>
+                    <button class="summary-btn" data-text="Olá! Posso ajudar a comparar preços de medicamentos. Basta digitar o nome do medicamento que você precisa.">
+                        ✨ Resumir
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="community" class="tab-content flex-1 p-6 space-y-4 overflow-y-auto hidden">
+            <div id="community-messages" class="flex flex-col space-y-4">
+                <div class="community-message-container other text-sm">
+                    <p class="font-bold text-xs mb-1 text-blue-800">Sistema:</p>
+                    <p>Bem-vindo ao chat da comunidade! Compartilhe experiências sobre UBSs e farmácias populares. Seu ID de usuário será exibido de forma truncada.</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Área de entrada -->
+        <div class="p-4 bg-slate-100 border-t border-slate-300 shadow-inner">
+            <div class="flex items-center space-x-2">
+                <input type="file" id="image-upload" accept="image/*" class="hidden">
+                <button id="image-upload-btn" class="image-upload-btn" title="Anexar Imagem para Análise (Chatbot)">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9l9 7 9-7M21 12v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6m18 0l-9 7-9-7" />
+                    </svg>
+                </button>
+                <div class="relative flex-1">
+                    <input type="text" id="user-input" placeholder="Pergunte sobre saúde, preços ou converse com a comunidade..."
+                           class="w-full pl-4 pr-12 py-3 rounded-full border-2 border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 transition duration-300">
+                    <button id="send-btn" class="absolute right-1.5 top-1/2 transform -translate-y-1/2 bg-blue-600 text-white p-1.5 rounded-full shadow-lg hover:bg-blue-700 transition duration-300" title="Enviar Mensagem">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <!-- Pré-visualização e controle da imagem -->
+            <div id="image-preview" class="mt-2 text-sm text-gray-600 hidden p-2 bg-white rounded-lg border border-slate-200">
+                <span class="font-semibold">Imagem anexada:</span>
+                <span id="image-filename" class="ml-1 italic"></span>
+                <button id="clear-image" class="text-red-500 ml-3 hover:text-red-700 font-bold">Remover</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        // --- Firebase Imports ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, addDoc, query, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+
+        // --- Variáveis de UI e Estado ---
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const chatContainer = document.getElementById('chatbot');
+        const communityContainer = document.getElementById('community-messages');
+        const registerModal = document.getElementById('register-modal');
+        const registerForm = document.getElementById('register-form');
+        const registerBtn = document.getElementById('register-btn');
+        const registerStatus = document.getElementById('register-status');
+        const tabs = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const imageUploadBtn = document.getElementById('image-upload-btn');
+        const imageUpload = document.getElementById('image-upload');
+        const imagePreview = document.getElementById('image-preview');
+        const clearImageBtn = document.getElementById('clear-image');
+        const imageFilenameSpan = document.getElementById('image-filename');
+        
+        let currentTab = 'chatbot';
+        let userId = '';
+        let isAuthReady = false;
+        let attachedImageData = null; // Armazena a imagem em base64
+       
+        // --- Configuração e Inicialização do Firebase ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+       
+        // Inicializa o Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+
+        // --- Autenticação do Firebase ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                isAuthReady = true;
+                console.log("Usuário autenticado:", userId);
+                await checkUserRegistration(userId);
+                setupCommunityChat(); // Inicia a escuta do chat após a autenticação
+            } else {
+                console.log("Nenhum usuário logado. Entrando anonimamente.");
+                isAuthReady = false;
+                // Tenta entrar anonimamente ou via token
+                if (initialAuthToken) {
+                    signInWithCustomToken(auth, initialAuthToken).catch((error) => {
+                        console.error("Erro ao fazer login com token personalizado:", error);
+                        signInAnonymously(auth); 
+                    });
+                } else {
+                    signInAnonymously(auth);
+                }
+            }
+        });
+
+
+        // --- Lógica de Cadastro (Modal) ---
+        async function checkUserRegistration(uid) {
+            if (!isAuthReady) return;
+            const userDocRef = doc(db, `artifacts/${appId}/users/${uid}/user_data/profile`);
+            try {
+                const docSnap = await getDoc(userDocRef);
+                if (!docSnap.exists()) {
+                    registerModal.classList.remove('hidden');
+                } else {
+                    // Se o usuário está cadastrado, esconde o modal (importante para reloads)
+                    registerModal.classList.add('hidden');
+                }
+            } catch (error) {
+                console.error("Erro ao verificar o cadastro:", error);
+            }
+        }
+
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            if (!isAuthReady) {
+                registerStatus.textContent = 'Aguarde a autenticação para se cadastrar.';
+                registerStatus.classList.add('text-red-500');
+                return;
+            }
+
+
+            registerBtn.disabled = true;
+            registerBtn.innerHTML = '<div class="spinner spinner-small mx-auto border-blue-100 border-l-white"></div>';
+            registerStatus.textContent = '';
+
+
+            const nome = document.getElementById('nome').value;
+            const bairro = document.getElementById('bairro').value;
+            const email = document.getElementById('email').value;
+
+
+            try {
+                const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/user_data/profile`);
+                await setDoc(userDocRef, {
+                    nome: nome,
+                    bairro: bairro,
+                    email: email,
+                    registeredAt: serverTimestamp()
+                });
+               
+                registerStatus.textContent = 'Cadastro realizado com sucesso!';
+                registerStatus.classList.remove('text-red-500');
+                registerStatus.classList.add('text-green-500');
+
+
+                setTimeout(() => {
+                    registerModal.classList.add('hidden');
+                }, 1000);
+
+
+            } catch (error) {
+                console.error("Erro ao cadastrar usuário:", error);
+                registerStatus.textContent = 'Erro ao realizar o cadastro. Tente novamente.';
+                registerStatus.classList.remove('text-green-500');
+                registerStatus.classList.add('text-red-500');
+            } finally {
+                registerBtn.disabled = false;
+                registerBtn.innerHTML = 'Cadastrar';
+            }
+        }
+       
+        // --- Lógica de troca de abas ---
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                tabContents.forEach(content => content.classList.add('hidden'));
+                const targetTab = document.getElementById(tab.dataset.tab);
+                targetTab.classList.remove('hidden');
+                currentTab = tab.dataset.tab;
+
+
+                // Ajusta o placeholder do input e limpa o anexo de imagem
+                if (currentTab === 'community') {
+                    userInput.placeholder = "Escreva sua mensagem para a comunidade...";
+                    imageUploadBtn.disabled = true;
+                } else if (currentTab === 'prices') {
+                    userInput.placeholder = "Digite o nome do medicamento para comparar preços...";
+                    imageUploadBtn.disabled = false;
+                } else {
+                    userInput.placeholder = "Pergunte sobre saúde, preços ou converse com a comunidade...";
+                    imageUploadBtn.disabled = false;
+                }
+                
+                // Limpa anexos ao trocar de aba
+                attachedImageData = null;
+                imageUpload.value = '';
+                imagePreview.classList.add('hidden');
+
+                targetTab.scrollTop = targetTab.scrollHeight;
+            });
+        });
+
+
+        // --- Funções de Chat e Comunidade ---
+
+
+        // Função para adicionar uma mensagem ao chat
+        function addMessage(content, sender, container, userDisplayName = '') {
+            const messageDiv = document.createElement('div');
+
+            if (sender === 'community') {
+                const isCurrentUser = userDisplayName === userId;
+                const messageClass = isCurrentUser ? 'user' : 'other';
+                // Mostra "Você" se for o próprio usuário, senão truncado (4 caracteres)
+                const displayName = isCurrentUser ? 'Você' : `Usuário ${userDisplayName.substring(0, 4)}...`;
+                
+                messageDiv.classList.add('community-message-container', messageClass, 'text-sm');
+                messageDiv.innerHTML = `<p class="font-bold text-xs mb-1 text-blue-800">${displayName}:</p>${content}`;
+            } else {
+                // Mensagens de IA ou Usuário nos chats privados
+                messageDiv.classList.add('chat-message', sender, 'p-4', 'rounded-xl', 'shadow-md', 'chat-bubble');
+                messageDiv.innerHTML = content;
+            }
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+            return messageDiv;
+        }
+
+
+        // Função para configurar o chat da comunidade em tempo real
+        function setupCommunityChat() {
+            if (!isAuthReady || !userId) return;
+
+            const communityRef = collection(db, `artifacts/${appId}/public/data/community_chat`);
+            const q = query(communityRef);
+
+            onSnapshot(q, (snapshot) => {
+                // Apenas adiciona novas mensagens para evitar duplicatas (usando docChanges)
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === "added") {
+                        const message = change.doc.data();
+                        addMessage(message.text, 'community', communityContainer, message.userId);
+                    }
+                });
+            }, (error) => {
+                console.error("Erro ao receber mensagens da comunidade:", error);
+            });
+        }
+
+
+        // --- Funções de IA e TTS (Mantidas como no código anterior) ---
+
+
+        function base64ToArrayBuffer(base64) {
+            const binary_string = window.atob(base64);
+            const len = binary_string.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binary_string.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+
+        function pcmToWav(pcm16, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2;
+            const blockAlign = numChannels * bytesPerSample;
+            const byteRate = sampleRate * blockAlign;
+            const dataSize = pcm16.length * bytesPerSample;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+            let offset = 0;
+            view.setUint32(offset, 0x52494646, true); offset += 4;
+            view.setUint32(offset, 36 + dataSize, true); offset += 4;
+            view.setUint32(offset, 0x57415645, true); offset += 4;
+            view.setUint32(offset, 0x666d7420, true); offset += 4;
+            view.setUint32(offset, 16, true); offset += 4;
+            view.setUint16(offset, 1, true); offset += 2;
+            view.setUint16(offset, numChannels, true); offset += 2;
+            view.setUint32(offset, sampleRate, true); offset += 4;
+            view.setUint32(offset, byteRate, true); offset += 4;
+            view.setUint16(offset, blockAlign, true); offset += 2;
+            view.setUint16(offset, 16, true); offset += 2;
+            view.setUint32(offset, 0x64617461, true); offset += 4;
+            view.setUint32(offset, dataSize, true); offset += 4;
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(offset, pcm16[i], true);
+                offset += 2;
+            }
+            return new Blob([view], { type: 'audio/wav' });
+        }
+       
+        async function speakText(text) {
+            const payload = {
+                contents: [{ parts: [{ text: text }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${""}`;
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/L16")) {
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 16000;
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    const audio = new Audio(audioUrl);
+                    audio.play();
+                }
+            } catch (error) {
+                console.error("Erro ao gerar áudio:", error);
+            }
+        }
+       
+        // Função para formatar texto em uma lista HTML e aplicar negrito (**)
+        function formatAsHtml(text) {
+            // Divide o texto por quebras de linha e trata marcadores de lista
+            const paragraphs = text.split('\n').map(p => {
+                let cleanP = p.trim();
+                // Trata negrito Markdown **texto** -> <b>texto</b>
+                cleanP = cleanP.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+
+                if (cleanP.startsWith('•') || cleanP.startsWith('*')) {
+                    // Remove o marcador de lista e envolve em <li>
+                    return `<li class="my-1 ml-4 list-disc">${cleanP.substring(1).trim()}</li>`;
+                }
+                return `<p class="my-2">${cleanP}</p>`;
+            }).filter(p => p.trim() !== '');
+            
+            // Se encontrar itens de lista, envolve em <ul>
+            let outputHtml = paragraphs.join('');
+            if (outputHtml.includes('<li')) {
+                // Tenta limpar e envolver corretamente em <ul> se houver <li>
+                return `<div>${outputHtml}</div>`;
+            }
+            return outputHtml;
+        }
+
+       
+        async function getAIResponse(query, prompt, imageData = null) {
+            let payload;
+            let apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${""}`;
+
+            if (imageData) {
+                payload = {
+                    contents: [{
+                        parts: [
+                            { text: query },
+                            { inlineData: { mimeType: "image/png", data: imageData } }
+                        ]
+                    }],
+                    // Sem Google Search para multimodal (imagem)
+                    systemInstruction: { parts: [{ text: prompt }] }
+                };
+            } else {
+                payload = {
+                    contents: [{ parts: [{ text: query }] }],
+                    // Com Google Search para consultas textuais
+                    tools: [{ "google_search": {} }],
+                    systemInstruction: { parts: [{ text: prompt }] }
+                };
+            }
+       
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+               
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
+                }
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || "Desculpe, não consegui entender sua pergunta. Por favor, tente novamente.";
+                return text;
+            } catch (error) {
+                console.error("Erro ao chamar a API Gemini:", error);
+                return "Desculpe, ocorreu um erro na comunicação com a IA. Por favor, tente novamente mais tarde.";
+            }
+        }
+       
+        async function getAISummary(text) {
+            const systemPrompt = "Você é um assistente de resumo. Seu trabalho é pegar o texto fornecido e condensá-lo em uma ou duas frases curtas, mantendo o significado principal para facilitar a leitura rápida.";
+            const userQuery = `Resuma o seguinte texto: ${text}`;
+             
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${""}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+           
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                return result?.candidates?.[0]?.content?.parts?.[0]?.text || "Não foi possível gerar um resumo.";
+            } catch (error) {
+                console.error("Erro ao gerar resumo:", error);
+                return "Erro ao gerar resumo.";
+            }
+        }
+       
+        // --- Manipuladores de eventos ---
+        async function handleSendMessage() {
+            const query = userInput.value.trim();
+            const imageToSend = attachedImageData; // Pega a imagem do estado global
+
+            if (query === '' && !imageToSend) return;
+
+
+            // Desabilita o input e o botão para evitar envio duplo
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+
+            const currentContainer = document.getElementById(currentTab);
+
+            // 1. Lidar com mensagens da Comunidade
+            if (currentTab === 'community') {
+                if (isAuthReady && query) {
+                    const communityRef = collection(db, `artifacts/${appId}/public/data/community_chat`);
+                    await addDoc(communityRef, {
+                        text: query,
+                        userId: userId,
+                        timestamp: serverTimestamp()
+                    });
+                    userInput.value = '';
+                } else if (!query) {
+                    // Não faz nada se for comunidade e query vazia
+                } else {
+                    addMessage("Aguarde a autenticação para enviar mensagens.", 'ai', communityContainer);
+                }
+                userInput.disabled = false;
+                sendBtn.disabled = false;
+                return;
+            }
+
+            // 2. Lidar com Chatbot e Preços (Requisicao IA)
+            
+            let prompt = "";
+            let senderMessage = query;
+
+            // Prepara a mensagem do usuário (com ou sem imagem)
+            if (imageToSend) {
+                 // Cria a visualização da imagem para o histórico
+                 senderMessage = `<div class="p-2 border border-blue-300 rounded-xl"><img src="data:image/png;base64,${imageToSend}" class="max-w-full max-h-48 rounded-lg mb-2 mx-auto" alt="Imagem enviada pelo usuário"></div>${query}`;
+            }
+
+            if (currentTab === 'chatbot') {
+                prompt = "Você é um assistente de saúde inteligente e prestativo. Use o Google Search para encontrar informações reais e atualizadas sobre UBS, hospitais, farmácias populares e clínicas acessíveis em São Gonçalo, RJ. Responda de forma clara e concisa, sempre apresentando as informações em formato de lista (bullet points). Para perguntas sobre tempo de espera, mencione que a informação é baseada em relatos de usuários e pode variar. Se a pergunta for muito específica ou exigir um diagnóstico, sempre instrua o usuário a procurar um profissional de saúde. Se uma imagem for fornecida, analise a imagem e forneça informações relevantes com base nela.";
+            } else if (currentTab === 'prices') {
+                prompt = "Você é um assistente de comparação de preços de medicamentos. Use o Google Search para encontrar e comparar preços de medicamentos entre farmácias populares no Brasil. Responda de forma clara e concisa, apresentando os preços e as farmácias em formato de lista (bullet points).";
+            }
+
+            // Adiciona a mensagem do usuário
+            addMessage(senderMessage, 'user', currentContainer);
+            userInput.value = '';
+            
+            // Limpa o estado da imagem
+            attachedImageData = null;
+            imageUpload.value = '';
+            imagePreview.classList.add('hidden');
+
+
+            // Adiciona a mensagem de "digitando"
+            const loadingMessage = addMessage('<div class="flex items-center space-x-2 text-gray-500"><div class="spinner spinner-small"></div><span class="animate-pulse">... digitando ...</span></div>', 'ai', currentContainer);
+           
+            try {
+                const aiResponseText = await getAIResponse(query, prompt, imageToSend);
+                
+                // Remove a mensagem de "digitando"
+                loadingMessage.remove();
+
+                const aiResponseHtml = `
+                    ${formatAsHtml(aiResponseText)}
+                    <div class="flex justify-end mt-2 space-x-2">
+                        <button class="speak-btn" data-text="${aiResponseText.replace(/"/g, '&quot;')}" title="Ouvir Mensagem">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600 hover:text-blue-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.536 8.464a5 5 0 010 7.072M2.708 5.636a9 9 0 010 12.728M12 10.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                            </svg>
+                        </button>
+                        <button class="summary-btn" data-text="${aiResponseText.replace(/"/g, '&quot;')}">
+                            ✨ Resumir
+                        </button>
+                    </div>
+                `;
+                // Adiciona a resposta final da IA
+                addMessage(aiResponseHtml, 'ai', currentContainer);
+
+
+            } catch (error) {
+                console.error("Erro na requisição:", error);
+                loadingMessage.remove();
+                addMessage("Desculpe, ocorreu um erro. Por favor, tente novamente.", 'ai', currentContainer);
+            } finally {
+                // Reabilita o input e o botão
+                userInput.disabled = false;
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+        }
+
+
+        // Associa eventos aos botões
+        sendBtn.addEventListener('click', handleSendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSendMessage();
+            }
+        });
+        registerForm.addEventListener('submit', handleRegister);
+
+
+        // Lógica de upload de imagem: Apenas armazena o estado e mostra preview
+        imageUploadBtn.addEventListener('click', () => {
+            if (currentTab !== 'chatbot' && currentTab !== 'prices') {
+                 console.log("Upload de imagem desabilitado nesta aba.");
+                 return;
+            }
+            imageUpload.click();
+        });
+
+        imageUpload.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            imageFilenameSpan.textContent = file.name;
+            imagePreview.classList.remove('hidden');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                // Armazena APENAS a parte base64 (depois da vírgula)
+                attachedImageData = e.target.result.split(',')[1];
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        // Lógica para limpar a imagem anexada
+        clearImageBtn.addEventListener('click', () => {
+            attachedImageData = null;
+            imageUpload.value = '';
+            imagePreview.classList.add('hidden');
+        });
+
+
+        // Lógica para Resumo e Voz nos botões criados dinamicamente
+        document.addEventListener('click', async (e) => {
+            // Lógica para o botão de Voz
+            if (e.target.closest('.speak-btn')) {
+                const button = e.target.closest('.speak-btn');
+                const originalSvg = button.innerHTML;
+                button.innerHTML = '<div class="spinner spinner-small mx-auto border-gray-400 border-l-blue-600"></div>';
+
+                const textToSpeak = button.getAttribute('data-text');
+                if (textToSpeak) {
+                    await speakText(textToSpeak);
+                }
+                button.innerHTML = originalSvg; // Restaura o ícone
+            }
+            
+            // Lógica para o botão de Resumo
+            if (e.target.closest('.summary-btn')) {
+                const button = e.target.closest('.summary-btn');
+                const textToSummarize = button.getAttribute('data-text');
+                const container = document.getElementById(currentTab);
+                
+                if (textToSummarize) {
+                    // Feedback visual
+                    const loadingMessage = addMessage('<div class="flex items-center space-x-2 text-gray-500"><div class="spinner spinner-small"></div><span class="animate-pulse">Gerando resumo...</span></div>', 'ai', container);
+                    
+                    const summary = await getAISummary(textToSummarize);
+                   
+                    loadingMessage.remove();
+
+                    const summaryHtml = `
+                        <p class="font-semibold text-lg text-blue-800 border-b pb-1 mb-2">Resumo da Mensagem:</p>
+                        ${formatAsHtml(summary)}
+                        <div class="flex justify-end mt-2 space-x-2">
+                            <button class="speak-btn" data-text="${summary.replace(/"/g, '&quot;')}" title="Ouvir Resumo">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600 hover:text-blue-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.536 8.464a5 5 0 010 7.072M2.708 5.636a9 9 0 010 12.728M12 10.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                    // Adiciona o resumo como uma nova mensagem da IA
+                    addMessage(summaryHtml, 'ai', container);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
